@@ -1,0 +1,19 @@
+Spam Email Detector website
+
+This website uses a deep learning model to detect if a email inputted by a user is spam
+It uses Flask to host the website and implements the use of pre-saved deep learning models which increases efficieny aand speed since it doesnt have to re-train the model every time a user would like to detect a Spam email with a 98.296% acuracy rate.
+previously the Deep Learning model only had a ~86% accuracy however after some reasearch i found that there was a better loss algorithm which drastically improved performance.
+
+The model works by downloading a spam-email dataset from kaggle. Then cleaning and Vectorizing the data(since the dataset uses string emails) to make it into integers making it readable by the DL model.
+Then we Build the sequential model using the Dense layer. Compile the model using binary crossentropy(loss algorithm). Then fit the model to the data.
+
+Since i would use this for a website I saved the Vectorizer using pickle(python libary) and also saved the DL model
+
+For the website I used Flask since it is simple and effective:
+    First i load the Vectorizer and Deep learning model and save them into variables(which i used later)
+    Then i create the homepage (html + css templates that i slighlty altered) which simply just gave the flask the html templates
+    From the home page you can click a link on the ribbon which will take you to the second page
+    On this second page we set the email and prediction variable to empty so we dont have any garbage values
+    We then check to see if user posted(clicked the check button)
+    When they do, we take the text from the email box on the website and run it trought our Vectorizer it using our saved version then run it throught our saved deep learning model
+    We will get a Raw prediction between 0 and 1. From that we use a if statement which basically says if the prediction is closer to 1 than 0 it is a SPAM email and returns that to the webpage otherwise return NOT SPAM

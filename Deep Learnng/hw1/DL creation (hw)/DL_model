@@ -1,0 +1,92 @@
+try:
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+
+  import pickle
+
+  from sklearn.model_selection import train_test_split as tts
+  from tensorflow.keras.models import Sequential
+  from tensorflow.keras.layers import Dense
+
+  import kagglehub
+  import os
+  import re
+  from sklearn.feature_extraction.text import TfidfVectorizer
+
+except ImportError:
+  print("Error importing libs")
+
+
+try:
+  path = kagglehub.dataset_download("abdallahwagih/spam-emails")
+except Exception as e:
+  print("Download failed:",type(e))
+  print("Error message:",e)
+
+
+
+data = pd.read_csv(os.path.join(path,"spam.csv"))
+#print(data.head())
+
+X = data["Message"]
+y = data['Category']
+
+def clean(text):
+  #make everything lower case
+  text = text.lower()
+
+  #remove special char
+  text = re.sub(r"[^a-zA-Z0-9\s]","",text)
+
+  #returning values
+  return text
+
+def target2num(target):
+  #numbers it target
+  target = target.map({'ham':0,'spam':1})
+  return target
+
+
+
+# Clean textc
+X = X.apply(clean)
+
+# Convert target
+y = target2num(y)
+
+# Vectorize
+vectorizer = TfidfVectorizer(max_features=5000)
+X = vectorizer.fit_transform(X).toarray()
+
+# Train test split
+X_train, X_test, y_train, y_test = tts(X, y, test_size=0.2, random_state=42)
+
+#used to find out what input shape is needed
+#print(X.shape)
+
+model = Sequential([
+    Dense(64,activation='relu' , input_shape = (5000,)),  #hidden layer
+    Dense(1,activation = 'sigmoid') #output layer
+])
+
+model.compile(
+    optimizer = 'adam',
+    loss = 'binary_crossentropy',  ##tried categorical crossentrphy but got 86% only so i did research and found that somthing called binary crossentrpy is better for this dataset
+    metrics = ['accuracy']
+)
+
+model.fit(
+    X_train,y_train,
+    epochs = 20,
+    batch_size = 32,
+    validation_split = 0.2
+    )
+
+# Save preprocessing + model (4 website use)
+pickle.dump(vectorizer, open('tfidf_vectorizer.pkl', 'wb'))
+model.save('spam_model.h5')
+print("Saved both vectorizer and model!")
+
+loss , accuracy = model.evaluate(X_test,y_test , verbose = 0)
+print(f"Model Accuracy:\n{(accuracy * 100):.3f}%")  #prints to 3 decimal places
